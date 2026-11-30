@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>汤圆捏捏袋</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div id="app">
+  <main id="stage">
+    <canvas id="bg"></canvas>
+    <canvas id="gl"></canvas>
+    <div id="press-hint" class="press-hint hidden"><span class="ring"></span><span class="ring r2"></span><span class="dot"></span><b data-i18n="pressHint"></b></div>
+    <div id="mode-pill" class="mode-pill hidden">
+      <img id="mode-icon" alt="">
+      <div class="mode-txt"><b id="mode-name"></b><span id="mode-tip"></span></div>
+      <button id="mode-undo" class="mini-btn" data-i18n-label="undo"><svg viewBox="0 0 24 24"><path d="M9 7H4V2M4.5 7A8 8 0 1 1 4 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="mode-done" class="mini-btn done" data-i18n="done"></button>
+    </div>
+    <header class="topbar">
+      <div class="brand"><i class="br">{</i><span data-i18n="title"></span><i class="br">}</i><i class="dia"></i></div>
+    </header>
+    <!--xhs-->
+    <div class="author-chip">
+      <img src="./img/author.webp" alt="布丁爱吃布丁">
+      <div class="ac-info"><b>布丁爱吃布丁</b><span>持续更新好玩的游戏</span></div>
+      <button class="follow-btn sm" data-follow>+ 关注</button>
+    </div>
+    <!--/xhs-->
+    <div class="action-row">
+      <button id="btn-help" class="icon-btn" data-i18n-label="help"><svg viewBox="0 0 24 24"><path d="M9.2 9a3 3 0 1 1 4.2 2.8c-.9.4-1.4 1.1-1.4 2v.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/></svg></button>
+      <button id="btn-sound" class="icon-btn" data-i18n-label="sound"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <button id="btn-reset" class="icon-btn" data-i18n-label="resetView"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="btn-photo" class="icon-btn cam" data-i18n-label="photo"><svg viewBox="0 0 48 48"><path d="M16 12.5h16l2.6 3.5H41a3 3 0 0 1 3 3V37a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V19a3 3 0 0 1 3-3h6.4z" fill="#F3F1EE"/><circle cx="24" cy="27.5" r="8.4" fill="#B5A589"/><circle cx="24" cy="27.5" r="6.2" fill="#1B1517"/><circle cx="24" cy="27.5" r="3.6" fill="#A3202E"/><circle cx="22.6" cy="26.1" r="1.1" fill="#fff"/><circle cx="36.5" cy="19.5" r="1.8" fill="#A3202E"/></svg></button>
+    </div>
+    <div id="loading" class="loading"><div class="spin"></div><span data-i18n="loading"></span></div>
+    <div id="flash"></div>
+    <div id="nogl" class="state-card hidden"><img src="./img/xingkong_f.webp" alt=""><b>当前设备暂时无法显示 3D 汤圆</b><span>换一台手机，或升级系统后再来捏一捏吧</span></div>
+    <div id="ctxlost" class="state-card hidden"><img src="./img/aha_f.webp" alt=""><b>画面暂停了</b><span>手机图形资源被系统回收了</span><button id="ctxlost-btn" class="main-btn">重新加载</button></div>
+  </main>
+
+  <section id="panel">
+    <nav class="tabs" role="tablist">
+      <button data-tab="char" class="active" data-i18n="tabChar"></button>
+      <button data-tab="top" data-i18n="tabTop"></button>
+      <button data-tab="bag" data-i18n="tabBag"></button>
+      <button data-tab="bg" data-i18n="tabBg"></button>
+      <button data-tab="works" data-i18n="tabWorks"></button>
+      <i class="tab-ink"></i>
+    </nav>
+    <div class="pages">
+      <div class="page active" data-page="char"><div id="char-list" class="char-list"></div></div>
+      <div class="page" data-page="top">
+        <div id="tool-list" class="tool-grid"></div>
+        <div class="row-actions"><button id="btn-undo" class="soft-btn" data-i18n="undo"></button><button id="btn-clear" class="soft-btn warn" data-i18n="clear"></button></div>
+      </div>
+      <div class="page" data-page="bag">
+        <div class="sub-label" data-i18n="styleLabel"></div>
+        <div id="style-list" class="style-list"></div>
+        <div class="sub-label" data-i18n="sealLabel"></div>
+        <div id="seal-list" class="seal-list"></div>
+      </div>
+      <div class="page" data-page="bg">
+        <div class="bg-head"><div id="pattern-seg" class="seg"></div><span class="match-tip" data-i18n="matchTip"></span></div>
+        <div id="bg-list" class="bg-list"></div>
+      </div>
+      <div class="page" data-page="works">
+        <div class="work-now" id="work-now"></div>
+        <div class="row-actions works-acts"><button id="w-save" class="main-btn">保存作品</button><button id="w-saveas" class="soft-btn hidden">另存为新作品</button><button id="w-new" class="soft-btn">新建</button></div>
+        <div id="works-list" class="works-list"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<input type="file" id="file-input" accept="image/*" hidden>
+
+<div id="toast" class="toast"></div>
+
+<div id="welcome" class="modal hidden">
+  <div class="card welcome-card">
+    <div id="welcome-faces" class="welcome-faces"></div>
+    <div class="seal-stamp"><b>汤</b></div>
+    <h1 data-i18n="welcomeTitle"></h1>
+    <div class="title-tag">捏 捏 配 方 · 心 动 1+1</div>
+    <p class="sub" data-i18n="welcomeSub"></p>
+    <ol class="w-steps">
+      <li><i>1</i><span data-i18n="w1"></span></li>
+      <li><i>2</i><span data-i18n="w2"></span></li>
+      <li><i>3</i><span data-i18n="w3"></span></li>
+    </ol>
+    <div class="btn-row"><button id="w-skip" class="soft-btn" data-i18n="skip"></button><button id="w-start" class="main-btn" data-i18n="start"></button></div>
+  </div>
+</div>
+
+<div id="coach" class="coach hidden">
+  <div id="coach-spot" class="coach-spot"></div>
+  <div id="coach-bubble" class="coach-bubble">
+    <div class="coach-step" id="coach-step"></div>
+    <p id="coach-text"></p>
+    <div class="btn-row"><button id="c-skip" class="soft-btn" data-i18n="skip"></button><button id="c-next" class="main-btn" data-i18n="next"></button></div>
+  </div>
+</div>
+
+<div id="photo-modal" class="modal hidden">
+  <div class="card photo-card">
+    <button id="p-close" class="x-btn" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 data-i18n="photoTitle"></h2>
+    <div class="photo-frame"><img id="photo-img" alt=""><span class="pf-tag">汤圆捏捏袋</span></div>
+    <div class="act-grid">
+      <button id="p-save" class="act-btn"><i><svg viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 16v2.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>保存到相册</span></button>
+      <!--xhs--><button id="p-share" class="act-btn share"><i><svg viewBox="0 0 24 24"><path d="M14 5l6 6-6 6M20 11H10a6 6 0 0 0-6 6v1" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>分享到小红书</span></button><!--/xhs-->
+    </div>
+    <button id="p-video" class="video-btn"><i><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5" fill="currentColor"/><path d="M16 10.5l5-3v9l-5-3z" fill="currentColor"/></svg></i><span><b>录制制作视频</b><small>自动生成十几秒的捏汤圆短片</small></span></button>
+    <!--xhs-->
+    <div class="author">
+      <img src="./img/author.webp" alt="布丁爱吃布丁">
+      <div class="au-info"><b>布丁爱吃布丁</b><span>持续更新好玩的游戏</span></div>
+      <button class="follow-btn" data-follow>+ 关注</button>
+    </div>
+    <!--/xhs-->
+  </div>
+</div>
+
+<!--xhs-->
+<div id="gate" class="modal hidden">
+  <div class="card gate-card">
+    <button id="gate-x" class="x-btn light" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <div class="gate-head">
+      <div class="gate-ava"><img src="./img/author.webp" alt="布丁爱吃布丁"></div>
+      <div class="gate-kicker">粉丝专属</div>
+    </div>
+    <h2>关注布丁，解锁全部汤圆、配料和开窗袋</h2>
+    <p class="sub">布丁爱吃布丁 · 持续更新好玩的游戏</p>
+    <div class="gate-items" id="gate-items"></div>
+    <div class="btn-row"><button id="gate-later" class="soft-btn">以后再说</button><button id="gate-go" class="main-btn">关注并解锁</button></div>
+  </div>
+</div>
+<!--/xhs-->
+
+<div id="rec" class="modal rec hidden">
+  <div class="card rec-card">
+    <div class="rec-dot"><i></i>REC</div>
+    <h2>正在录制制作视频</h2>
+    <p class="sub" id="rec-txt"></p>
+    <div class="rec-track"><i id="rec-bar"></i></div>
+    <button id="rec-cancel" class="soft-btn">取消</button>
+  </div>
+</div>
+
+<div id="video-modal" class="modal hidden">
+  <div class="card photo-card">
+    <h2>制作视频</h2>
+    <div class="photo-frame"><video id="video-el" playsinline controls loop></video></div>
+    <!--xhs--><p class="hint">在小红书 App 里打开小工具，可以一键发布；网页里可长按或右键保存</p><!--/xhs-->
+    <!--web--><p class="hint">长按视频，或在电脑上右键，就能保存到本地</p><!--/web-->
+    <div class="btn-row"><button id="v-close" class="main-btn">好的</button></div>
+  </div>
+</div>
+
+<div id="crop-modal" class="modal hidden">
+  <div class="card crop-card">
+    <h2 data-i18n="cropTitle"></h2>
+    <div class="crop-box"><canvas id="crop-canvas" width="560" height="560"></canvas></div>
+    <p class="hint" data-i18n="cropTip"></p>
+    <label class="zoom-row"><span data-i18n="zoom"></span><input id="crop-zoom" type="range" min="1" max="4" step="0.01" value="1"></label>
+    <div class="sub-label" data-i18n="bodyColor"></div>
+    <div id="crop-colors" class="seal-list small"></div>
+    <div class="btn-row"><button id="crop-cancel" class="soft-btn" data-i18n="cancel"></button><button id="crop-ok" class="main-btn" data-i18n="confirm"></button></div>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>
